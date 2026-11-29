@@ -1,10 +1,11 @@
-import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react"
+import { useContext, useEffect, useMemo, useRef, useState } from "react"
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Line, LineChart, XAxis, YAxis } from "recharts"
 import { useApp, chainsSorted } from "@/lib/app"
 import { DATA_BASE, loadAnalytics } from "@/lib/data"
 import type { Analytics as AN, Cluster, Pulse } from "@/lib/types"
 import { cshort, dday, dur, med, NOW, NO_DELAY, num, usd, usdS } from "@/lib/format"
 import { chartColor } from "@/lib/charts"
+import { PdfCtx } from "@/lib/pdfctx"
 import { addDays, kyivDay, kyivDayStart, kyivHour } from "@/lib/kyiv"
 import { takeClusterFocus, openGlossary } from "@/lib/focus"
 import { useBarsRise, useDrawLine } from "@/lib/motion"
@@ -23,8 +24,6 @@ import { DataTable, type Col } from "@/components/DataTable"
 type Period = "today" | "7d" | "30d" | "90d" | "12m" | "all"
 const PERIODS: Period[] = ["today", "7d", "30d", "90d", "12m", "all"]
 type Token = "all" | "USDT" | "USDT0" | "USDC"
-/** true while the PDF export captures the page: everything is expanded (clusters) */
-const PdfCtx = createContext(false)
 const lsGet = (k: string) => { try { return localStorage.getItem(k) } catch { return null } }
 const lsSet = (k: string, v: string) => { try { localStorage.setItem(k, v) } catch { /* storage unavailable */ } }
 
@@ -451,7 +450,7 @@ function PulseSection({ sinceEp }: { sinceEp: number }) {
     if (!P) return { chains: [] as string[], rows: [] as Record<string, any>[] }
     const chains = Object.keys(P.speed).filter(active).sort((a, b) => Object.keys(P.speed[b]).length - Object.keys(P.speed[a]).length).slice(0, 5)
     const months = [...new Set(chains.flatMap((c) => Object.keys(P.speed[c])))].sort()
-    return { chains, rows: months.map((m) => ({ month: m, ...Object.fromEntries(chains.map((c) => [c, P.speed[c][m] != null ? P.speed[c][m] / 60 : null])) })) }
+    return { chains, rows: months.map((m) => ({ month: m, ...Object.fromEntries(chains.map((c) => [c, P.speed[c][m] > 0 ? P.speed[c][m] / 60 : null])) })) }
   }, [P, active])
   const queue = useMemo(() => (P ? P.queue.map((q) => ({ day: new Date(q[0] * 1000).toISOString().slice(5, 10), open: q[1] })) : []), [P])
   useDrawLine(speedRef, ".recharts-line-curve", [speed.rows.length, speed.chains.join()])
@@ -551,7 +550,7 @@ function Clusters() {
     { h: "Span", v: (c) => (c.first ? dday(c.first) + (c.last && c.last !== c.first ? " -> " + dday(c.last) : "") : "-"), r: (c) => (c.first ? dday(c.first) + (c.last && c.last !== c.first ? " → " + dday(c.last) : "") : "-") },
     { h: "Addresses", v: (c) => c.members.map((m) => m[1]).join(" "), wide: true,
       r: (c) => (
-        <Collapsible open={pdf || !!open[c.id]} onOpenChange={(v) => setOpen((o) => ({ ...o, [c.id]: v }))}>
+        <Collapsible open={!!open[c.id]} onOpenChange={(v) => setOpen((o) => ({ ...o, [c.id]: v }))}>
           <CollapsibleTrigger className="text-primary cursor-pointer underline-offset-2 hover:underline">{c.size} address{c.size > 1 ? "es" : ""}</CollapsibleTrigger>
           <CollapsibleContent>
             {c.members.map((m, i) => <div key={i} className="mono"><b>{cshort(m[0])}</b> <AddrLink chain={m[0]} a={m[1]} /> {m[2] && <LabelTag lb={m[2]} />}</div>)}
@@ -560,11 +559,15 @@ function Clusters() {
         </Collapsible>
       ) },
   ]
+  const nAll = (k.batch || 0) + (k.crosschain || 0) + (k.counterparty || 0) || C.top.length
+  // PDF: the 20 largest clusters, members left out (one line each: size, chains, total, first / last date)
+  const shown = pdf ? cols.filter((c) => c.h !== "Addresses") : cols
   return (
     <>
       <H2>Clusters</H2>
       <Muted className="mb-1.5">Batch {k.batch || 0} · cross-chain {k.crosschain || 0} · counterparty {k.counterparty || 0} clusters. Top by amount frozen. A cluster is a lead, not proof of a common owner.</Muted>
-      <DataTable cols={cols} rows={C.top} exportName="clusters" rowKey={(c) => c.id} empty="No clusters yet." />
+      <DataTable cols={shown} rows={pdf ? C.top.slice(0, 20) : C.top} exportName="clusters" rowKey={(c) => c.id} empty="No clusters yet." />
+      {pdf && <Muted className="mt-1">Top 20 of {num(nAll)} clusters — members and the full list are on the site / CSV.</Muted>}
     </>
   )
 }

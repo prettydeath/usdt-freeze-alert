@@ -1,4 +1,5 @@
-import { useRef, type ReactNode } from "react"
+import { useContext, useRef, type ReactNode } from "react"
+import { PDF_MAX_ROWS, PDF_TOP_ROWS, PdfCtx } from "@/lib/pdfctx"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { ExportBar, Empty } from "@/components/common"
 import { downloadNamed, rowsToJson, toCsv } from "@/lib/exporter"
@@ -19,7 +20,7 @@ export interface Col<T> {
   sortKey?: string
 }
 
-export function DataTable<T>({ cols, rows, empty = "No data.", exportName, rowKey, sort, onSort, stagger = true, limit, className, ariaLabel }: {
+export function DataTable<T>({ cols, rows: allRows, empty = "No data.", exportName, rowKey, sort, onSort, stagger = true, limit, className, ariaLabel }: {
   cols: Col<T>[]
   rows: T[]
   empty?: ReactNode
@@ -32,6 +33,9 @@ export function DataTable<T>({ cols, rows, empty = "No data.", exportName, rowKe
   className?: string
   ariaLabel?: string
 }) {
+  const pdf = useContext(PdfCtx)
+  const cut = pdf && allRows.length > PDF_MAX_ROWS   // PDF: long tables show only the top rows
+  const rows = cut ? allRows.slice(0, PDF_TOP_ROWS) : allRows
   const ref = useRef<HTMLDivElement>(null)
   useStagger(ref, "tbody tr", [stagger ? rows.length : -1, rows[0]], limit ?? 40)
   const doExport = (kind: "csv" | "json") => {

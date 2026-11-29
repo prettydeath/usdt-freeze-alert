@@ -1550,7 +1550,7 @@ function renderPulse(){
     if(speedChart) speedChart.destroy(); if(queueChart) queueChart.destroy();
     const chains = Object.keys(P.speed).filter(c => active(c)).sort((a, b) => Object.keys(P.speed[b]).length - Object.keys(P.speed[a]).length).slice(0, 5);
     const months = [...new Set(chains.flatMap(c => Object.keys(P.speed[c])))].sort();
-    speedChart = new Chart($('pspeed'), {type: 'line', data: {labels: months, datasets: chains.map((c, i) => ({label: cshort(c), data: months.map(m => P.speed[c][m] != null ? P.speed[c][m] / 60 : null), borderColor: COLORS[i % COLORS.length], backgroundColor: COLORS[i % COLORS.length], spanGaps: true, tension: .2, pointRadius: 2}))},
+    speedChart = new Chart($('pspeed'), {type: 'line', data: {labels: months, datasets: chains.map((c, i) => ({label: cshort(c), data: months.map(m => P.speed[c][m] > 0 ? P.speed[c][m] / 60 : null), borderColor: COLORS[i % COLORS.length], backgroundColor: COLORS[i % COLORS.length], spanGaps: true, tension: .2, pointRadius: 2}))},
       options: {plugins: {legend: {display: true, position: 'bottom', labels: {boxWidth: 10}}, tooltip: {callbacks: {label: c => c.dataset.label + ': ' + dur(c.parsed.y * 60)}}}, scales: {y: {type: 'logarithmic', ticks: {callback: v => dur(v * 60)}}}}});
     queueChart = new Chart($('pqueue'), {type: 'line', data: {labels: P.queue.map(q => new Date(q[0] * 1000).toISOString().slice(5, 10)), datasets: [{label: 'open proposals', data: P.queue.map(q => q[1]), borderColor: COLORS[1], backgroundColor: COLORS[1], pointRadius: 0, tension: .2, fill: false}]},
       options: {plugins: {legend: {display: false}}, scales: {y: {beginAtZero: true, ticks: {precision: 0}}, x: {ticks: {maxTicksLimit: 8}}}}});

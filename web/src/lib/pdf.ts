@@ -75,7 +75,7 @@ async function capture(html2canvas: typeof import("html2canvas-pro").default, se
   const canvas = await html2canvas(sec, {
     backgroundColor: "#ffffff",
     windowWidth: LAYOUT_W,
-    scale: 2,
+    scale: 1.4,
     logging: false,
     useCORS: false,
     onclone: (doc) => {
@@ -132,7 +132,7 @@ export async function buildAnalyticsPdf(sections: HTMLElement[], meta: PdfMeta):
     const g = part.getContext("2d")!
     g.fillStyle = "#fff"; g.fillRect(0, 0, part.width, sh)
     g.drawImage(shot.canvas, 0, sy, shot.canvas.width, sh, 0, 0, part.width, sh)
-    pdf.addImage(part.toDataURL("image/jpeg", 0.92), "JPEG", MM.left, y, cw, (to - from) * mm, undefined, "FAST")
+    pdf.addImage(part.toDataURL("image/jpeg", 0.68), "JPEG", MM.left, y, cw, (to - from) * mm, undefined, "FAST")
     y += (to - from) * mm + MM.gap
     part.width = part.height = 0
   }
