@@ -16,6 +16,8 @@ export type StatusKey = "BLOCKED" | "PROPOSED" | "UNFROZEN" | "NOT_BLOCKED" | "U
 export interface StatusModel {
   status: StatusKey; icon: string; word: string; cls: "red" | "amb" | "gry" | "grn" | "unk"
   summary: string; amount: string | null
+  /** numeric amounts for totals: frozen now (blocked chains), at risk (pending proposal), movable (unfrozen) */
+  usd?: { frozen: number | null; risk: number | null; movable: number | null }
   blocked: string[]; proposed: string[]; unfrozen: string[]; clean: string[]; likely?: string[]; also: string
 }
 
@@ -62,7 +64,7 @@ export function statusOf(d: Data, r: WlResult): StatusModel {
   const proposed = [...new Set(pend.map((p) => p[0] as string))]
   const evs = (c: string, k: string) => (rec?.e || []).filter((e) => e[0] === c && e[1] === k).sort((a, b) => a[2] - b[2])
   const bal = (c: string): number | null => (liveBy[c] && liveBy[c].balance != null ? liveBy[c].balance : rec?.b ? (rec.b[c] ?? null) : null)
-  let st: Pick<StatusModel, "status" | "icon" | "word" | "cls" | "summary" | "amount">
+  let st: Pick<StatusModel, "status" | "icon" | "word" | "cls" | "summary" | "amount" | "usd">
   if (blocked.length) {
     const firsts = blocked.map((c) => evs(c, "f")[0]).filter(Boolean).sort((a, b) => a[2] - b[2])
     let sum = "on " + blocked.length + " chain" + (blocked.length > 1 ? "s" : "")
@@ -71,14 +73,14 @@ export function statusOf(d: Data, r: WlResult): StatusModel {
       sum += " · since " + dstr(e[2]) + " · " + (e[11] === 0 ? "no public proposal" : e[5] == null ? "delay n/a" : e[5] === 0 ? "no advance notice" : dur(e[5]) + " after proposal")
     } else sum += " · blocked after our last update"
     const known = blocked.map(bal).filter((v): v is number => v != null), total = known.reduce((s, v) => s + v, 0)
-    st = { status: "BLOCKED", icon: "⛔", word: "BLOCKED", cls: "red", summary: sum, amount: known.length ? usd(total) + " frozen now" : "balance unknown" }
+    st = { status: "BLOCKED", icon: "⛔", word: "BLOCKED", cls: "red", summary: sum, amount: known.length ? usd(total) + " frozen now" : "balance unknown", usd: { frozen: known.length ? total : null, risk: null, movable: null } }
   } else if (pend.length) {
     const p = pend[0], m = medianDelay30(d, p[0]), b = bal(p[0]) ?? p[7]
-    st = { status: "PROPOSED", icon: "⏳", word: "FREEZE PROPOSED", cls: "amb", summary: cshort(p[0]) + " · " + propRef(d, p[0], p[1]) + " · " + p[3] + "/" + (p[4] ?? "?") + " signed" + (m != null ? " · usually executes in ~" + dur(m) : ""), amount: b != null ? usd(b) + " at risk" : "balance unknown" }
+    st = { status: "PROPOSED", icon: "⏳", word: "FREEZE PROPOSED", cls: "amb", summary: cshort(p[0]) + " · " + propRef(d, p[0], p[1]) + " · " + p[3] + "/" + (p[4] ?? "?") + " signed" + (m != null ? " · usually executes in ~" + dur(m) : ""), amount: b != null ? usd(b) + " at risk" : "balance unknown", usd: { frozen: null, risk: b ?? null, movable: null } }
   } else if (unfrozen.length) {
     const c = unfrozen[0], f = evs(c, "f")[0], u = evs(c, "u").slice(-1)[0]
     const movable = balanceRows(r).filter((b) => b.state === "unfrozen").reduce((s, b) => s + b.v, 0)
-    st = { status: "UNFROZEN", icon: "🔓", word: "UNFROZEN", cls: "gry", summary: unfrozen.map(cshort).join(", ") + (likely.includes(c) || !u ? " · likely unfrozen recently (live check)" : " · was blocked " + (f ? dstr(f[2]) : "?") + " – " + dstr(u[2]) + " · not blocked now"), amount: movable > 0 ? usd(movable) + " now movable" : null }
+    st = { status: "UNFROZEN", icon: "🔓", word: "UNFROZEN", cls: "gry", summary: unfrozen.map(cshort).join(", ") + (likely.includes(c) || !u ? " · likely unfrozen recently (live check)" : " · was blocked " + (f ? dstr(f[2]) : "?") + " – " + dstr(u[2]) + " · not blocked now"), amount: movable > 0 ? usd(movable) + " now movable" : null, usd: { frozen: null, risk: null, movable } }
   } else {
     st = { status: "NOT_BLOCKED", icon: "✅", word: "NOT BLOCKED", cls: "grn", summary: (rec ? "no active freeze" : "no freeze history in Tether / USDT0 / USDC data") + (L && !L.note ? " · live: clean on " + clean.length + " chain" + (clean.length === 1 ? "" : "s") : ""), amount: null }
   }

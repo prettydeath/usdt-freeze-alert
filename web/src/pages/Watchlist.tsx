@@ -81,7 +81,15 @@ export default function Watchlist({ initial }: { initial?: string[] }) {
     rd.readAsText(f)
   }
   const counts = { BLOCKED: 0, PROPOSED: 0, UNFROZEN: 0, NOT_BLOCKED: 0, UNKNOWN: 0 }
-  results.forEach((r) => { counts[statusOf(d, r).status]++ })
+  const tot = { frozen: 0, risk: 0, movable: 0, unknown: 0 }
+  results.forEach((r) => {
+    const s = statusOf(d, r); counts[s.status]++
+    if (s.status === "BLOCKED") { if (s.usd?.frozen == null) tot.unknown++; else tot.frozen += s.usd.frozen }
+    if (s.usd?.risk) tot.risk += s.usd.risk
+    if (s.usd?.movable) tot.movable += s.usd.movable
+  })
+  const fmtUsd = (v: number) => "$" + v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+  const totals = results.length ? [counts.BLOCKED && "🧊 " + fmtUsd(tot.frozen) + " frozen" + (tot.unknown ? " (+" + tot.unknown + " balance unknown)" : ""), tot.risk > 0 && "⏳ " + fmtUsd(tot.risk) + " at risk", tot.movable > 0 && "🔓 " + fmtUsd(tot.movable) + " movable"].filter(Boolean).join(" · ") : ""
   const summary = results.length ? [results.length + " checked", counts.BLOCKED && "⛔ " + counts.BLOCKED + " blocked", counts.PROPOSED && "⏳ " + counts.PROPOSED + " proposed", counts.UNFROZEN && "🔓 " + counts.UNFROZEN + " unfrozen", counts.NOT_BLOCKED && "✅ " + counts.NOT_BLOCKED + " clean", counts.UNKNOWN && "❔ " + counts.UNKNOWN + " unknown"].filter(Boolean).join(" · ") : ""
 
   return (
@@ -116,6 +124,7 @@ export default function Watchlist({ initial }: { initial?: string[] }) {
         </div>
       )}
       <div className="mt-3 text-sm font-semibold" aria-live="polite" data-testid="wl-summary">{summary}</div>
+      {totals && <div className="mt-1 text-base font-semibold tabular-nums" data-testid="wl-totals">{totals}</div>}
       <div>
         {loading && <Muted className="p-3.5">Loading address index…</Muted>}
         {!loading && results.length === 0 && <Muted className="p-3.5">Paste one or more addresses above.</Muted>}
