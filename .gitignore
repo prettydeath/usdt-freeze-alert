@@ -18,3 +18,4 @@ data/*.sqlite-shm
 
 # local agent state / worktrees
 .claude/
+web/screenshots/*.pdf

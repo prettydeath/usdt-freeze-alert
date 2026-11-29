@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react"
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react"
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Line, LineChart, XAxis, YAxis } from "recharts"
 import { useApp, chainsSorted } from "@/lib/app"
 import { DATA_BASE, loadAnalytics } from "@/lib/data"
@@ -9,6 +9,7 @@ import { addDays, kyivDay, kyivDayStart, kyivHour } from "@/lib/kyiv"
 import { takeClusterFocus, openGlossary } from "@/lib/focus"
 import { useBarsRise, useDrawLine } from "@/lib/motion"
 import { addrHref } from "@/lib/router"
+import { Download, Loader2 } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -22,6 +23,8 @@ import { DataTable, type Col } from "@/components/DataTable"
 type Period = "today" | "7d" | "30d" | "90d" | "12m" | "all"
 const PERIODS: Period[] = ["today", "7d", "30d", "90d", "12m", "all"]
 type Token = "all" | "USDT" | "USDT0" | "USDC"
+/** true while the PDF export captures the page: everything is expanded (clusters) */
+const PdfCtx = createContext(false)
 const lsGet = (k: string) => { try { return localStorage.getItem(k) } catch { return null } }
 const lsSet = (k: string, v: string) => { try { localStorage.setItem(k, v) } catch { /* storage unavailable */ } }
 
@@ -36,7 +39,10 @@ export default function Analytics() {
 }
 
 function AnalyticsBody({ AN }: { AN: AN }) {
-  const { active } = useApp()
+  const { active, sel, groups } = useApp()
+  const rootRef = useRef<HTMLDivElement>(null)
+  const [pdfBusy, setPdfBusy] = useState(false)
+  const [pdfErr, setPdfErr] = useState<string | null>(null)
   const [period, setPeriodS] = useState<Period>(() => { const p = lsGet("ufa.period"); return PERIODS.includes(p as Period) ? (p as Period) : "12m" })
   const [token, setTokenS] = useState<Token>(() => { const p = lsGet("ufa.token"); return p === "all" || p === "USDT" || p === "USDT0" || p === "USDC" ? p : "all" })
   const setPeriod = (p: Period) => { setPeriodS(p); lsSet("ufa.period", p) }
@@ -65,15 +71,56 @@ function AnalyticsBody({ AN }: { AN: AN }) {
   for (const [c, months] of Object.entries((fine ? AN.supply_daily : AN.supply) || {})) { if (!chOk(c)) continue; for (const [mo, v] of Object.entries(months)) { if (!keep(mo)) continue; sup.i += v[0]; sup.r += v[1]; sup.ni += v[2]; sup.nr += v[3] } }
   const cov = AN.coverage, ic = AN.inflow?.coverage, ex = AN.inflow?.excluded
 
+  const exportPdf = async () => {
+    if (pdfBusy || !rootRef.current) return
+    setPdfErr(null); setPdfBusy(true)
+    try {
+      await new Promise((r) => setTimeout(r, 1600))   // PdfCtx re-render + entrance animations settle
+      const secs = Array.from(rootRef.current.querySelectorAll<HTMLElement>("[data-pdf]"))
+      const lbl = { today: "Today (Kyiv, since 00:00)", "7d": "7d (last 7 Kyiv days incl. today)", "30d": "30d", "90d": "90d", "12m": "12m", all: "All time" }[period]
+      const stamp = (tz: string) => new Intl.DateTimeFormat("en-GB", { timeZone: tz, dateStyle: "medium", timeStyle: "medium", hourCycle: "h23" }).format(new Date())
+      const gen = new Date()
+      const { buildAnalyticsPdf } = await import("@/lib/pdf")
+      const blob = await buildAnalyticsPdf(secs, {
+        title: "USDT Freeze Alert \u2014 Analytics",
+        site: "prettydeath.github.io/usdt-freeze-alert",
+        filename: "usdt-freeze-alert_analytics_" + period + "_" + gen.toISOString().slice(0, 10) + ".pdf",
+        lines: [
+          ["Period", lbl],
+          ["Token", token === "all" ? "All tokens" : token],
+          ["Chains", sel.size ? groups.filter((g) => sel.has(g.id)).map((g) => g.label).join(", ") : "All chains"],
+          ["Generated", stamp("UTC") + " UTC  \u00b7  " + stamp("Europe/Kyiv") + " Kyiv"],
+          ["Data timestamp", AN.generated_at + " (analytics.json)"],
+          ["Source", "https://prettydeath.github.io/usdt-freeze-alert/#analytics"],
+        ],
+      })
+      const name = "usdt-freeze-alert_analytics_" + period + "_" + gen.toISOString().slice(0, 10) + ".pdf"
+      const url = URL.createObjectURL(blob)
+      if (/iP(hone|ad|od)/.test(navigator.userAgent)) window.open(url, "_blank")   // iOS ignores the download attribute
+      else { const a = document.createElement("a"); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove() }
+      setTimeout(() => URL.revokeObjectURL(url), 60_000)
+    } catch (e) {
+      setPdfErr(e instanceof Error ? e.message : String(e))
+    } finally {
+      setPdfBusy(false)
+    }
+  }
+
   return (
-    <div>
+    <PdfCtx.Provider value={pdfBusy}>
+    <div ref={rootRef}>
       <div className="mt-3.5 flex flex-wrap items-center gap-x-4 gap-y-2">
         <span className="text-muted-foreground">Period</span>
         <Seg label="Period" value={period} onChange={setPeriod} items={[["today", "Today"], ["7d", "7d"], ["30d", "30d"], ["90d", "90d"], ["12m", "12m"], ["all", "All"]]} />
         {fine && <span className="text-muted-foreground text-xs">{period === "today" ? "since 00:00 Kyiv time" : "last 7 Kyiv days incl. today"}</span>}
         <span className="text-muted-foreground">Token</span>
         <Seg label="Token" value={token} onChange={setToken} items={[["all", "All"], ["USDT", "USDT"], ["USDT0", "USDT0"], ["USDC", "USDC"]]} />
+        <Button variant="outline" size="xs" className="no-print" onClick={exportPdf} disabled={pdfBusy} title="Download this view (current period, token and chain filters) as a PDF">
+          {pdfBusy ? <Loader2 className="animate-spin" /> : <Download />}{pdfBusy ? "Preparing PDF\u2026" : "\u2b07 PDF"}
+        </Button>
+        {pdfErr && <span role="alert" className="text-danger text-xs">PDF failed: {pdfErr}</span>}
       </div>
+      <div data-pdf>
       <KpiGrid className="mt-3.5 grid-cols-4 max-md:grid-cols-2">
         <Kpi icon="🧊" label="Frozen" tag={<Approx tip="Burned amount if later destroyed, else current balance of the frozen address (frozen funds cannot move). Unknown = balance not read yet." />}
           num={s.frozen_usd} fmt={usdS} sub={num(s.frozen_n) + " freezes" + (s.frozen_unk ? " · +" + num(s.frozen_unk) + " unknown" : "")} />
@@ -91,32 +138,43 @@ function AnalyticsBody({ AN }: { AN: AN }) {
       {ex && <Muted>Excluded as mistaken sends to the zero / token-contract addresses: {usd(ex.usd)} in {num(ex.n)} transfers.</Muted>}
       <Muted>{cov.checked < cov.total ? "Balances checked for " + num(cov.checked) + " of " + num(cov.total) + ' frozen addresses - "still frozen" and "frozen $" are partial until the check completes.' : "Balances checked for all " + num(cov.total) + " frozen addresses."}</Muted>
 
+      </div>
+
+      <div data-pdf>
       <H2>Lifecycle</H2>
       <Funnel s={s} />
       <Muted className="mt-1">{num(s.never_n)} proposals never executed (stale / revoked / failed) · {usd(s.never_usd)} still on those addresses</Muted>
+      </div>
 
+      <div data-pdf>
       <H2>{!fine ? "Money per month" : period === "today" ? "Money per hour" : "Money per day (Kyiv days)"}</H2>
       <Monthly AN={AN} since={since} chOk={chOk} fine={fine ? (period as "today" | "7d") : null} days={kd.days} />
+      </div>
 
+      <div data-pdf>
       <H2>By chain</H2>
       <ByChain AN={AN} sum={sum} chOk={chOk} sinceEp={sinceEp} />
+      </div>
 
-      <div className="mt-4 grid grid-cols-2 gap-4 max-md:grid-cols-1">
+      <div data-pdf className="mt-4 grid grid-cols-2 gap-4 max-md:grid-cols-1">
         <Card><CardHeader><CardTitle>Top 20 frozen addresses by balance</CardTitle></CardHeader><CardContent><TopFrozen AN={AN} chOk={chOk} sinceEp={sinceEp} /></CardContent></Card>
         <Card><CardHeader><CardTitle>Freezes by chain</CardTitle></CardHeader><CardContent><Share AN={AN} chOk={chOk} sum={sum} /></CardContent></Card>
       </div>
 
+      <div data-pdf>
       <H2>Funds sent to already-frozen addresses</H2>
       <Inflow AN={AN} period={period} chOk={chOk} />
+      </div>
 
-      <Reasons period={fine ? period : null} />
-      <Outflows period={fine ? period : null} />
-      <CrossLag sinceEp={fine ? sinceEp : 0} />
-      <PulseSection sinceEp={fine ? sinceEp : 0} />
-      <Clusters />
+      <div data-pdf><Reasons period={fine ? period : null} /></div>
+      <div data-pdf><Outflows period={fine ? period : null} /></div>
+      <div data-pdf><CrossLag sinceEp={fine ? sinceEp : 0} /></div>
+      <div data-pdf><PulseSection sinceEp={fine ? sinceEp : 0} /></div>
+      <div data-pdf><Clusters /></div>
       <div className="mt-5"><Button variant="outline" onClick={openGlossary}>Glossary</Button></div>
       <Muted className="mt-3.5">Sent after freeze = token transfers whose recipient was blacklisted at the time; those funds are locked at once and are typically burned at the next destroy. Burned = amount in the DestroyedBlackFunds event. Still frozen = current balance of blacklisted addresses (frozen funds cannot move), refreshed incrementally. Frozen $ = burned amount if later destroyed, else current balance, else last balance seen while frozen. Raw aggregates: <a href={DATA_BASE + "analytics.json"}>analytics.json</a>.</Muted>
     </div>
+    </PdfCtx.Provider>
   )
 }
 
@@ -474,6 +532,7 @@ function Clusters() {
   const { d } = useApp()
   const C = d.clusters
   const [open, setOpen] = useState<Record<string, boolean>>({})
+  const pdf = useContext(PdfCtx)
   useEffect(() => {
     const id = takeClusterFocus()
     if (!id) return
@@ -492,7 +551,7 @@ function Clusters() {
     { h: "Span", v: (c) => (c.first ? dday(c.first) + (c.last && c.last !== c.first ? " -> " + dday(c.last) : "") : "-"), r: (c) => (c.first ? dday(c.first) + (c.last && c.last !== c.first ? " → " + dday(c.last) : "") : "-") },
     { h: "Addresses", v: (c) => c.members.map((m) => m[1]).join(" "), wide: true,
       r: (c) => (
-        <Collapsible open={!!open[c.id]} onOpenChange={(v) => setOpen((o) => ({ ...o, [c.id]: v }))}>
+        <Collapsible open={pdf || !!open[c.id]} onOpenChange={(v) => setOpen((o) => ({ ...o, [c.id]: v }))}>
           <CollapsibleTrigger className="text-primary cursor-pointer underline-offset-2 hover:underline">{c.size} address{c.size > 1 ? "es" : ""}</CollapsibleTrigger>
           <CollapsibleContent>
             {c.members.map((m, i) => <div key={i} className="mono"><b>{cshort(m[0])}</b> <AddrLink chain={m[0]} a={m[1]} /> {m[2] && <LabelTag lb={m[2]} />}</div>)}

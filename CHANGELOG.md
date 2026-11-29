@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Analytics: **⬇ PDF** export (A4, light theme, current period / token / chain filters, all sections expanded); `jspdf` and `html2canvas-pro` load only when the button is used.
+
 - Analytics period selector: **Today** (since 00:00 Europe/Kyiv, DST-aware) and **7d** (last 7 Kyiv days) before 30d / 90d / 12m / All; KPIs, lifecycle, chart (hourly / daily bars), by-chain table, top lists, supply, outflows, reasons / OFAC, cross-chain lag and the pulse heatmap follow it. `analytics.json` carries per-day (14 days) and per-hour (48 h) cells; the selection is remembered in the browser.
 - Daily Telegram report at 09:00 Europe/Kyiv about the previous Kyiv day (once per day, catches up after a missed run, never for older days); `python -m freezewatch daily-report --date YYYY-MM-DD [--send]`; Status shows when it was last sent.
 
