@@ -21,11 +21,12 @@ RAW = "https://raw.githubusercontent.com/prettydeath/wallet-attribution/main/dat
 CACHE = ROOT / ".cache" / "labels"   # outside data/: the cache must never be published on the data branch
 REFETCH_SEC = 24 * 3600
 RETRY_SEC = 6 * 3600  # cache missing (e.g. fresh CI checkout) but unlabeled addresses are waiting
-# our chain key -> wallet-attribution network file
+# our chain key -> wallet-attribution network file (its slugs: Kaia = klaytn, HyperEVM = hyperliquid)
 NETWORK_OF = {"eth": "ethereum", "usdc_eth": "ethereum", "tron": "tron", "arb1": "arbitrum", "arb_usdt": "arbitrum",
               "avax": "avalanche", "pol": "polygon", "oeth": "optimism", "celo": "celo", "base": "base", "bsc": "bsc",
-              "kaia": "kaia", "aptos": "aptos", "ton": "ton", "near": "near", "mantle": "mantle", "unichain": "unichain",
-              "ink": "ink", "berachain": "berachain", "hyper": "hyperevm", "plasma": "plasma", "sei": "sei"}
+              "kaia": "klaytn", "kava": "kava", "aptos": "aptos", "ton": "ton", "near": "near", "mantle": "mantle", "unichain": "unichain",
+              "ink": "ink", "berachain": "berachain", "hyper": "hyperliquid", "plasma": "plasma", "sei": "sei",
+              "sol_usdc": "solana", "sol_usdt": "solana"}
 # categories that connect unrelated people (exchanges, bridges, protocols): never used as cluster connectors
 CONNECTOR_CATEGORIES = {"exchange", "bridge", "dex", "defi", "protocol", "payments", "payment", "custody", "market-maker",
                         "mixer", "service", "stablecoin", "token", "contract", "cex", "wallet"}
