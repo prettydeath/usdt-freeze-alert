@@ -1,0 +1,8 @@
+address,frozen_on,frozen_at,stage,status,at_risk,resolutions
+0x8cbb0fb892fdaa0a794bc566441064fd0bca0783,eth,2026-11-26T23:53:47Z,frozen,open,"[[""usdc_eth"", ""USDC"", 4335.2, 2.2]]",[]
+0x2d3acf915847747f2240c0df2e63f6bb573a5c37,eth,2026-12-01T15:49:11Z,frozen,open,"[[""usdc_eth"", ""USDC"", 50198.0, 47105.0]]",[]
+0x166f30faa064cc497bea9655a61a5b875d984e0b,eth,2026-12-05T01:09:47Z,frozen,open,"[[""usdc_eth"", ""USDC"", 24799.99, 24799.99]]",[]
+0x8d2f7e896af060e8869d3f6846d1418a04885a84,eth,2026-12-04T15:13:47Z,proposed,open,"[[""usdc_eth"", ""USDC"", 1403.52, 0.0]]",[]
+0x807eebe39898a2017875784481e84e93b8336e06,eth,2026-12-05T01:09:35Z,frozen,open,"[[""usdc_eth"", ""USDC"", 400000.01, 400000.01]]",[]
+0xf708509aa2cf0b1f9bac59825b53bede2dc48b53,eth,2026-12-05T01:09:47Z,frozen,open,"[[""usdc_eth"", ""USDC"", 10000.27, 0.27]]",[]
+0xbe9acd80a85e95d6ed169d23b63158747168ca6d,eth,2026-12-05T07:56:47Z,frozen,open,"[[""usdc_eth"", ""USDC"", 40508.62, 0.0]]",[]
