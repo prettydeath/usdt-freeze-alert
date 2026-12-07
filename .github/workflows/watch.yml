@@ -147,14 +147,18 @@ jobs:
             echo "upload attempt $i failed"; sleep $((i * 15))
           done
           [ -n "$ok" ] || { echo "::error::database upload failed, the previous copy is kept"; exit 1; }
-          assets=$(gh api "repos/$REPO/releases/tags/data-latest" --jq '.assets[] | "\(.id) \(.name)"')
+          # the API sometimes answers with an empty body ("unexpected end of JSON input"): retry each call
+          ghr() { for i in 1 2 3 4; do if gh api "$@"; then return 0; fi; echo "gh api attempt $i failed" >&2; sleep $((i * 5)); done; return 1; }
+          assets=$(ghr "repos/$REPO/releases/tags/data-latest" --jq '.assets[] | "\(.id) \(.name)"')
           new_id=$(echo "$assets" | awk '$2=="freezewatch-new.sqlite.gz"{print $1}')
           old_id=$(echo "$assets" | awk '$2=="freezewatch.sqlite.gz"{print $1}')
-          [ -n "$old_id" ] && gh api -X DELETE "repos/$REPO/releases/assets/$old_id"
-          gh api -X PATCH "repos/$REPO/releases/assets/$new_id" -f name=freezewatch.sqlite.gz --jq '"\(.name) \(.size)"'
+          [ -n "$new_id" ] || { echo "::error::uploaded asset not found, the previous copy is kept"; exit 1; }
+          # a DELETE whose reply was lost answers 404 on retry; the rename below fails if the old asset is really still there
+          [ -z "$old_id" ] || ghr -X DELETE "repos/$REPO/releases/assets/$old_id" || true
+          ghr -X PATCH "repos/$REPO/releases/assets/$new_id" -f name=freezewatch.sqlite.gz --jq '"\(.name) \(.size)"'
           # one dated backup per day, last 7 kept: even a lost or damaged main copy costs at most a day of data
           today="freezewatch-backup-$(date -u +%F).sqlite.gz"
-          backups=$(gh api "repos/$REPO/releases/tags/data-latest" --jq '.assets[] | select(.name | startswith("freezewatch-backup-")) | "\(.name) \(.id)"' | sort -r)
+          backups=$(ghr "repos/$REPO/releases/tags/data-latest" --jq '.assets[] | select(.name | startswith("freezewatch-backup-")) | "\(.name) \(.id)"' | sort -r) || { echo "::warning::could not list backups (main copy is saved)"; exit 0; }
           if ! echo "$backups" | grep -q "^$today "; then
             cp _db.sqlite.gz "$today"
             if gh release upload data-latest "$today" -R "$REPO"; then
