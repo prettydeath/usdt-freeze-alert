@@ -98,3 +98,44 @@ def test_live_status_decoders():
     t = LC.targets()
     assert t["near"]["method"] == "get_blacklist_status" and t["aptos"]["function"].endswith("::usdt::is_frozen")
     assert "tonapi.io" in t["providers"] and "rpc.mainnet.near.org" in t["providers"]
+
+
+def test_rpcscan_starts_where_indexed_source_stopped(tmp_path, monkeypatch):
+    c = mk(tmp_path)
+    meta_set(c, "t_ev_next", 700)
+
+    def fake(calls_in, chunk=50, url=None, retries=6):
+        assert url == "http://other"
+        return [hex(1000) if m == "eth_blockNumber" else [] for m, p in calls_in]
+    monkeypatch.setattr(tokenevents.eth, "rpc_batch", fake)
+    monkeypatch.setattr(tokenevents.evmmsw.eth, "rpc_batch", fake)
+    cfg = {"label": "T", "rpc": "http://x", "token": "0x" + "11" * 20}
+    st = tokenevents._rpcscan(c, cfg, {"rpc": "http://other", "step": 100, "batch": 2, "budget": 30}, "t")[1]
+    assert st["first"] == 695 and st["lo"] <= 695 and st["hi"] == 1000 and not st["error"]
+
+
+def test_rpcscan_keeps_progress_when_timestamps_fail(tmp_path, monkeypatch):
+    """A failure while reading block timestamps must not throw away windows that were already scanned and stamped."""
+    c = mk(tmp_path)
+    for k, v in {"first": 0, "lo": 1001, "hi": 1000}.items():
+        meta_set(c, f"t_scan_{k}", v)
+
+    def fake(calls_in, chunk=50, url=None, retries=6):
+        out = []
+        for m, p in calls_in:
+            if m == "eth_blockNumber":
+                out.append(hex(1000))
+            elif m == "eth_getBlockByNumber":
+                if int(p[0], 16) < 600:
+                    raise RuntimeError("run deadline reached")
+                out.append({"timestamp": hex(1_700_000_000)})
+            else:
+                f = int(p[0]["fromBlock"], 16)
+                out.append([{"blockNumber": hex(f), "transactionHash": "0x" + f"{f:064x}", "logIndex": "0x0"}])
+        return out
+    monkeypatch.setattr(tokenevents.eth, "rpc_batch", fake)
+    monkeypatch.setattr(tokenevents.evmmsw.eth, "rpc_batch", fake)
+    cfg = {"label": "T", "rpc": "http://x", "token": "0x" + "11" * 20}
+    rows, st = tokenevents._rpcscan(c, cfg, {"step": 100, "batch": 2, "budget": 30}, "t")
+    assert "deadline" in st["error"] and 600 <= st["lo"] <= 801
+    assert rows and all("timeStamp" in x for x in rows) and min(int(x["blockNumber"], 16) for x in rows) >= st["lo"]

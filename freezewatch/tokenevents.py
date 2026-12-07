@@ -10,7 +10,7 @@ import logging
 import re
 import time
 
-from . import eth, evmmsw
+from . import deadline, eth, evmmsw
 from .constants import (TOPIC_BLOCK_PLACED, TOPIC_BLOCK_RELEASED, TOPIC_DESTROYED_BLOCKED, USDT_DECIMALS)
 from .db import ensure_proposal, meta_get, meta_set, update_proposal
 from .registry import ERA_SPLIT, EVENT_SOURCES, evm_cfg
@@ -128,13 +128,15 @@ def _rpcscan(conn, cfg, spec, chain, budget=None):
     budget = budget if budget is not None else float(os.environ.get("FREEZEWATCH_SCAN_SEC", spec.get("budget", 60)))
     t0 = time.time()
     fwd_cap = 30  # seconds the "new blocks" phase may use; the back-fill below gets `budget` (0 = new blocks only)
-    url, step, nb, workers = cfg["rpc"], spec.get("step", 100), spec.get("batch", 10), spec.get("parallel", 1)
+    url, step, nb, workers = spec.get("rpc", cfg["rpc"]), spec.get("step", 100), spec.get("batch", 10), spec.get("parallel", 1)
     c = {"label": cfg["label"], "rpc": url, "msw": cfg["token"], "logs": {}}
     latest = int(eth.rpc_batch([("eth_blockNumber", [])], url=url)[0], 16)
     st = scan_state(conn, chain)
     first = st["first"]
     if first is None:
-        first = evmmsw.creation_block(c, latest)
+        # a chain that moved here from an indexed source (Etherscan V2) already has history up to its ev_next cursor
+        prev = int(meta_get(conn, f"{chain}_ev_next", 0) or 0)
+        first = max(0, prev - 5) if prev else evmmsw.creation_block(c, latest)
     lo, hi = (st["lo"], st["hi"]) if st["lo"] is not None else (latest + 1, latest)
     rows, err = [], None
 
@@ -144,6 +146,9 @@ def _rpcscan(conn, cfg, spec, chain, budget=None):
         for attempt in range(5):
             try:
                 res = eth.rpc_batch(calls, chunk=nb, url=url, retries=3)
+                # timestamps now, so a batch counts as done only with them: a deadline hit later cannot throw away
+                # windows that were already scanned (X Layer's cursor stalled when one stamp() at the end failed)
+                stamp(c, [x for part in res for x in part])
                 time.sleep(spec.get("pause", 0))
                 return res
             except Exception as e:  # noqa: BLE001
@@ -169,9 +174,13 @@ def _rpcscan(conn, cfg, spec, chain, budget=None):
                 done += 1
         return done
 
+    def time_ok(limit):
+        # own budget, and a few seconds before the run step's deadline (the history pass gets only ~20 s)
+        return time.time() - t0 < limit and deadline.http_time_left(10) >= 5
+
     # A. new blocks above hi
     cur = hi + 1
-    while cur <= latest and not err and time.time() - t0 < fwd_cap:
+    while cur <= latest and not err and time_ok(fwd_cap):
         wins = []
         while cur <= latest and len(wins) < nb * workers:
             wins.append((cur, min(cur + step - 1, latest)))
@@ -183,7 +192,7 @@ def _rpcscan(conn, cfg, spec, chain, budget=None):
         if n < len(batches):
             break
     # B. back-fill below lo (towards the token's deploy block)
-    while not err and lo > first and budget > 0 and time.time() - t0 < fwd_cap + budget:
+    while not err and lo > first and budget > 0 and time_ok(fwd_cap + budget):
         wins = plan_windows(lo, first, step, nb * workers)
         batches = [wins[i:i + nb] for i in range(0, len(wins), nb)]
         n = go(batches)
@@ -191,7 +200,6 @@ def _rpcscan(conn, cfg, spec, chain, budget=None):
             lo = batches[n - 1][-1][0]
         if n < len(batches):
             break
-    stamp(c, rows)
     return rows, {"first": first, "lo": lo, "hi": hi, "latest": latest, "error": err}
 
 

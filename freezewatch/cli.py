@@ -79,7 +79,7 @@ def _row_count(conn, chain):
 
 # chains whose long history is optional work: in `run` the core pass only reads what is new, the history pass back-fills
 # within what is left of the run deadline
-HISTORY_CHAINS = ("sol_usdc", "sol_usdt", "xlayer", "oeth")
+HISTORY_CHAINS = ("sol_usdc", "sol_usdt", "xlayer", "oeth", "hyper")
 
 
 def do_sync(conn, chain, since, budget, phase="all"):

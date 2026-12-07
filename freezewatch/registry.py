@@ -102,7 +102,7 @@ EVENT_CHAINS = {
 # where the token events (BlockPlaced / BlockReleased / DestroyedBlockedFunds) are read from, in order of preference.
 # v2 = Etherscan V2 (chainid), blockscout = Blockscout / Etherscan-compatible API, rpc = eth_getLogs in adaptive chunks
 EVENT_SOURCES = {
-    "arb1": [("v2", 42161)], "pol": [("v2", 137)], "hyper": [("v2", 999)], "plasma": [("v2", 9745)],
+    "arb1": [("v2", 42161)], "pol": [("v2", 137)], "plasma": [("v2", 9745)],
     "mantle": [("v2", 5000)], "unichain": [("v2", 130)], "berachain": [("v2", 80094)], "monad": [("v2", 143)],
     "stable": [("v2", 988)], "sei": [("v2", 1329)], "megaeth": [("v2", 4326)],
     # Optimism: Blockscout times out, Etherscan V2 / Routescan are not free for this chain; the public RPC allows 10,000-block
@@ -116,6 +116,12 @@ EVENT_SOURCES = {
     "conflux": [("blockscout", "https://evmapi.confluxscan.io/api")],
     # X Layer: no free log API (OKLink needs a key) and the public RPC allows 100-block ranges -> resumable scan,
     # new blocks first, then history backwards from the head within a time budget on every run
+    # HyperEVM: Etherscan V2 dropped the chain from the free tier, Routescan / Blockscout do not index it; the official RPC
+    # rate-limits hard, community RPCs allow 1,000-block ranges and batches -> resumable scan (second RPC as a fallback)
+    "hyper": [("rpcscan", {"rpc": "https://hyperliquid-json-rpc.stakely.io", "step": 1000, "batch": 10, "parallel": 1,
+                           "pause": 0.5, "budget": 120}),
+              ("rpcscan", {"rpc": "https://rpc.hypurrscan.io", "step": 1000, "batch": 5, "parallel": 1,
+                           "pause": 0.5, "budget": 120})],
     "xlayer": [("rpcscan", {"step": 100, "batch": 5, "parallel": 1, "pause": 0.5, "budget": 120})],
 }
 

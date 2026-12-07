@@ -16,6 +16,8 @@ FAIL_AFTER = 3
 NOTES = {
     "xlayer": "X Layer has no free log API (OKLink needs a key); the public RPC allows 100-block ranges, so history is "
               "scanned in small resumable steps on every run.",
+    "hyper": "HyperEVM is no longer in the free Etherscan API and has no other free log indexer; events are read with "
+             "eth_getLogs from community RPCs (1,000-block ranges, resumable).",
     "oeth": "Optimism Blockscout times out on wide ranges; events are read with eth_getLogs from the public RPC "
             "(10,000-block ranges, resumable).",
     "sol_usdc": "The public Solana RPC is slow and rate-limited; history is back-filled a few pages per run.",
