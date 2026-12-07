@@ -119,9 +119,9 @@ EVENT_SOURCES = {
     # HyperEVM: Etherscan V2 dropped the chain from the free tier, Routescan / Blockscout do not index it; the official RPC
     # rate-limits hard, community RPCs allow 1,000-block ranges and batches -> resumable scan (second RPC as a fallback)
     "hyper": [("rpcscan", {"rpc": "https://hyperliquid-json-rpc.stakely.io", "step": 1000, "batch": 10, "parallel": 1,
-                           "pause": 0.5, "budget": 120}),
+                           "lag": 20, "pause": 0.5, "budget": 120}),
               ("rpcscan", {"rpc": "https://rpc.hypurrscan.io", "step": 1000, "batch": 5, "parallel": 1,
-                           "pause": 0.5, "budget": 120})],
+                           "lag": 20, "pause": 0.5, "budget": 120})],
     "xlayer": [("rpcscan", {"step": 100, "batch": 5, "parallel": 1, "pause": 0.5, "budget": 120})],
 }
 

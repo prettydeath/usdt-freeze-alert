@@ -130,7 +130,9 @@ def _rpcscan(conn, cfg, spec, chain, budget=None):
     fwd_cap = 30  # seconds the "new blocks" phase may use; the back-fill below gets `budget` (0 = new blocks only)
     url, step, nb, workers = spec.get("rpc", cfg["rpc"]), spec.get("step", 100), spec.get("batch", 10), spec.get("parallel", 1)
     c = {"label": cfg["label"], "rpc": url, "msw": cfg["token"], "logs": {}}
-    latest = int(eth.rpc_batch([("eth_blockNumber", [])], url=url)[0], 16)
+    # lag: load-balanced RPCs (HyperEVM) may route getLogs to a node a few blocks behind the one that gave the head,
+    # which answers "invalid block range" for windows that end at the head
+    latest = int(eth.rpc_batch([("eth_blockNumber", [])], url=url)[0], 16) - spec.get("lag", 0)
     st = scan_state(conn, chain)
     first = st["first"]
     if first is None:
