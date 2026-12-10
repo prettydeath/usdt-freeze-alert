@@ -53,6 +53,17 @@ export default function App() {
   useEffect(() => {
     loadData().then(setD).catch((e: Error) => setErr(e.message))
     loadHealth().then(setHealth)
+    // keep a long-open tab current: re-read the data every 5 min and when the tab comes back into view
+    let last = Date.now()
+    const refresh = () => {
+      if (document.hidden || Date.now() - last < 60_000) return
+      last = Date.now()
+      loadData().then((n) => setD((o) => (o && o.generated_at === n.generated_at ? o : n))).catch(() => undefined)
+      loadHealth().then((h) => { if (h) setHealth(h) })
+    }
+    const t = setInterval(refresh, 5 * 60_000)
+    document.addEventListener("visibilitychange", refresh)
+    return () => { clearInterval(t); document.removeEventListener("visibilitychange", refresh) }
   }, [])
   if (err) return <div className="mx-auto max-w-lg p-6"><h1 className="text-lg font-bold">USDT Freeze Alert</h1><p className="text-danger mt-2">Could not load data.json ({err}).</p></div>
   if (!d) return <div className="text-muted-foreground p-6 text-sm" role="status">Loading data…</div>

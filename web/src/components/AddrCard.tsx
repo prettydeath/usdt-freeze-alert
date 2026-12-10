@@ -6,6 +6,7 @@ import { addrHref, go } from "@/lib/router"
 import { setClusterFocus } from "@/lib/focus"
 import { ACTION, balanceRows, cname, isSafeChain, statusOf, STATE_TXT, timelineOf, type WlResult, type BalState } from "@/lib/wl"
 import type { LiveResult } from "@/lib/live"
+import type { Holding } from "@/lib/holdings"
 import { useEnter } from "@/lib/motion"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -23,6 +24,39 @@ const BANNER: Record<string, string> = {
 const BAL_ICON: Record<BalState, string> = { blocked: "🧊", unfrozen: "🔓", clear: "✓" }
 const BAL_BADGE: Record<BalState, "danger" | "ok" | "secondary"> = { blocked: "danger", unfrozen: "ok", clear: "secondary" }
 const BAL_BORDER: Record<BalState, string> = { blocked: "border-l-danger", unfrozen: "border-l-ok", clear: "border-l-muted-foreground" }
+
+const amt = (v: number) => v === 0 ? "0" : v >= 1000 ? v.toLocaleString("en-US", { maximumFractionDigits: 2 }) : v >= 1 ? v.toLocaleString("en-US", { maximumFractionDigits: 4 }) : v.toFixed(8).replace(/\.?0+$/, "")
+
+const DUST = 1e-6 // hide airdrop dust
+function Holdings({ hs, at }: { hs: Holding[]; at: string }) {
+  const nz = hs.filter((h) => h.assets.some((a) => a.amount >= DUST) || (h.other ?? 0) > 0)
+  const zero = hs.filter((h) => !h.error && !nz.includes(h)), bad = hs.filter((h) => h.error)
+  const stable = nz.reduce((s, h) => s + h.assets.filter((a) => a.stable).reduce((t, a) => t + a.amount, 0), 0)
+  return (
+    <div data-testid="holdings">
+      {stable > 0 && <div className="mb-1.5 text-sm font-semibold tabular-nums">Stablecoins total: {"$" + stable.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>}
+      {nz.length > 0 ? (
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(210px,1fr))] gap-2.5 max-sm:grid-cols-1 max-sm:gap-2">
+          {nz.map((h) => (
+            <div key={h.chain} className="bg-background rounded-lg border px-3 py-2 text-[13px]">
+              <div className="text-muted-foreground text-[11px] tracking-wide uppercase">{h.label}</div>
+              {h.assets.filter((a) => a.amount >= DUST).map((a) => (
+                <div key={a.sym} className="flex justify-between gap-2 tabular-nums"><span className="mono">{amt(a.amount)}</span><b>{a.sym}</b></div>
+              ))}
+              {(h.other ?? 0) > 0 && <div className="text-muted-foreground mt-0.5 text-[11px]" title="Tokens outside the known list - often spam airdrops">+{h.other} other token{h.other === 1 ? "" : "s"} (unverified)</div>}
+              <div className="text-muted-foreground mt-0.5 text-[11px]">via {h.source}{h.note ? " · " + h.note : ""}</div>
+            </div>
+          ))}
+        </div>
+      ) : <div className="text-muted-foreground text-xs">No coins or tokens on the checked chains.</div>}
+      <div className="text-muted-foreground mt-1.5 text-[11px]">
+        Live, {at.slice(11, 19)} UTC. Native coin plus USDT/USDT0 and well-known tokens; no USD prices for non-stable coins.
+        {zero.length > 0 && <> Empty: {zero.map((h) => h.label).join(", ")}.</>}
+        {bad.length > 0 && <span className="text-warn"> Unavailable: {bad.map((h) => h.label).join(", ")}.</span>}
+      </div>
+    </div>
+  )
+}
 
 function Sec({ title, children, open }: { title: ReactNode; children: ReactNode; open?: boolean }) {
   const [o, setO] = useState(!!open)
@@ -150,6 +184,7 @@ export function AddrCard({ r, onLive, page }: { r: WlResult; onLive: () => Promi
         ))}
       </div>
     </Sec>)
+  if (r.live?.holdings?.length) sections.push(<Sec key="hold" title="Coins & tokens (live)" open><Holdings hs={r.live.holdings} at={r.live.at} /></Sec>)
   if (rec) {
     const ec: Col<any[]>[] = [
       { h: "Chain", v: (x) => cshort(x[0]), r: (x) => <b>{cshort(x[0])}</b> },

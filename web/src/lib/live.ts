@@ -1,13 +1,16 @@
 // Opt-in live on-chain check; runs in the visitor's browser and sends the address to public RPC providers.
 import { isEvmKey, tronHex } from "./address"
 import type { Data, LiveCfg, LiveEvm } from "./types"
+import { fetchHoldings, type Holding } from "./holdings"
+import { solAccounts, solEndpoint, TOKEN } from "./solana"
+import { tronPost } from "./tronq"
 
 export interface LiveResult {
   id: string; chain: string; label: string; blocked: boolean | null; balance: number | null
   checked_at: string; source: string; url?: string; error?: string; accounts?: number
 }
 export interface FoundFreeze { ts?: number; tx?: string; skipped?: boolean; failed?: boolean; none?: boolean; partial?: boolean }
-export interface LiveRun { results: LiveResult[]; found: Record<string, FoundFreeze>; at: string; other: boolean; note: string }
+export interface LiveRun { results: LiveResult[]; found: Record<string, FoundFreeze>; at: string; other: boolean; note: string; holdings?: Holding[] }
 
 const evmData = (sel: string, hex20: string) => "0x" + sel + "0".repeat(24) + hex20.toLowerCase().replace(/^0x/, "")
 const decBool = (r: unknown) => (typeof r === "string" && r.length === 66 ? BigInt(r) !== 0n : null)
@@ -53,7 +56,7 @@ async function liveTron(h20: string, L: LiveCfg): Promise<LiveResult | null> {
   const T = L.tron
   if (!T) return null
   const owner = "41" + "0".repeat(40), contract = tronHex(T.contract)
-  const call = (sel: string) => postJson(T.endpoint + "/wallet/triggerconstantcontract", { owner_address: owner, contract_address: contract, function_selector: sel, parameter: "0".repeat(24) + h20.toLowerCase().replace(/^0x/, ""), visible: false }, L.timeout)
+  const call = (sel: string) => tronPost(T.endpoint + "/wallet/triggerconstantcontract", { owner_address: owner, contract_address: contract, function_selector: sel, parameter: "0".repeat(24) + h20.toLowerCase().replace(/^0x/, ""), visible: false }, L.timeout + 6000)
   try {
     const [b, bal] = await Promise.all([call(T.sel), call(T.balance)])
     const rb = (b.constant_result || [])[0], rbal = (bal.constant_result || [])[0]
@@ -64,16 +67,12 @@ async function liveTron(h20: string, L: LiveCfg): Promise<LiveResult | null> {
 async function liveSolana(owner: string, L: LiveCfg): Promise<LiveResult[]> {
   const S = L.solana
   if (!S) return []
-  const out: LiveResult[] = []
-  for (const [id, mint] of Object.entries(S.mints)) {
-    const label = id === "sol_usdc" ? "Solana USDC" : "Solana USDT"
-    try {
-      const res = await rpcM(S.endpoint, "getTokenAccountsByOwner", [owner, { mint }, { encoding: "jsonParsed" }], L.timeout)
-      const accs = (res.value || []).map((v: any) => v.account.data.parsed.info)
-      out.push({ id, chain: id, label, blocked: accs.some((a: any) => a.state === "frozen"), balance: accs.reduce((s: number, a: any) => s + (Number(a.tokenAmount.uiAmount) || 0), 0), accounts: accs.length, checked_at: nowIso(), source: hostOf(S.endpoint) })
-    } catch { out.push(unav(id, label, hostOf(S.endpoint))) }
-  }
-  return out
+  const ep = solEndpoint(S.endpoint), ids = Object.keys(S.mints)
+  const lab = (id: string) => (id === "sol_usdc" ? "Solana USDC" : "Solana USDT")
+  try {
+    const { accts } = await solAccounts(ep, owner, ids.map((id) => [S.mints[id], TOKEN]), L.timeout + 3000)
+    return accts.map((a, i) => ({ id: ids[i], chain: ids[i], label: lab(ids[i]), blocked: a.frozen, balance: a.amount, accounts: a.exists ? 1 : 0, checked_at: nowIso(), source: hostOf(ep) }))
+  } catch { return ids.map((id) => unav(id, lab(id), hostOf(ep))) }
 }
 async function liveNear(acct: string, L: LiveCfg): Promise<LiveResult | null> {
   const N = L.near
@@ -141,6 +140,7 @@ async function scanFreeze(d: Data, res: LiveResult, h20: string): Promise<FoundF
 
 export async function runLive(d: Data, input: string, key: string, hasFreeze: (chain: string) => boolean, other: boolean): Promise<LiveRun> {
   const L = d.live, k = key, res: LiveRun = { results: [], found: {}, at: nowIso(), other, note: "" }
+  const hold = fetchHoldings(d, input, key, other).catch(() => [] as Holding[])
   if (isEvmKey(k)) {
     const nativeTron = /^T/.test(input), tasks: Promise<LiveResult | null>[] = []
     if (!nativeTron || other) L.evm.forEach((t) => tasks.push(liveEvm(t, k.slice(2), L.timeout)))
@@ -156,5 +156,6 @@ export async function runLive(d: Data, input: string, key: string, hasFreeze: (c
   await Promise.all(res.results.filter((x) => x.blocked === true).map(async (x) => {
     if (!hasFreeze(x.chain) && hex) res.found[x.chain] = await scanFreeze(d, x, hex)
   }))
+  res.holdings = await hold
   return res
 }
