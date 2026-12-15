@@ -103,7 +103,9 @@ EVENT_CHAINS = {
 # v2 = Etherscan V2 (chainid), blockscout = Blockscout / Etherscan-compatible API, rpc = eth_getLogs in adaptive chunks
 EVENT_SOURCES = {
     "arb1": [("v2", 42161)], "pol": [("v2", 137)], "plasma": [("v2", 9745)],
-    "mantle": [("v2", 5000)], "unichain": [("v2", 130)], "berachain": [("v2", 80094)], "monad": [("v2", 143)],
+    # Mantle: Etherscan V2 answers 502 for chainid 5000 at times (Dec 2026) -> public RPC scan as a fallback (10,000-block ranges; short back-fill, v2 re-reads all history)
+    "mantle": [("v2", 5000), ("rpcscan", {"step": 10_000, "batch": 5, "parallel": 1, "pause": 0.5, "budget": 15})],
+    "unichain": [("v2", 130)], "berachain": [("v2", 80094)], "monad": [("v2", 143)],
     "stable": [("v2", 988)], "sei": [("v2", 1329)], "megaeth": [("v2", 4326)],
     # Optimism: Blockscout times out, Etherscan V2 / Routescan are not free for this chain; the public RPC allows 10,000-block
     # ranges and 10-call batches -> resumable scan (100,000 blocks per request)
