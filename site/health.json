@@ -1,0 +1,804 @@
+{
+ "bad": [
+  "ink"
+ ],
+ "detect": {
+  "excluded": 0,
+  "interval_s": 598,
+  "median_24h_s": null,
+  "median_s": 389,
+  "n": 64,
+  "n_24h": 0,
+  "p90_s": 564
+ },
+ "overall": "failing",
+ "run": {
+  "at": "2026-12-26T18:03:58Z",
+  "deadline_s": 420.0,
+  "run_s": 128.1,
+  "steps": [
+   [
+    "tron",
+    1.6,
+    ""
+   ],
+   [
+    "eth",
+    0.8,
+    ""
+   ],
+   [
+    "usdc_eth",
+    0.4,
+    ""
+   ],
+   [
+    "sol_usdc",
+    0.8,
+    ""
+   ],
+   [
+    "sol_usdt",
+    0.7,
+    ""
+   ],
+   [
+    "avax",
+    0.3,
+    ""
+   ],
+   [
+    "celo",
+    0.8,
+    ""
+   ],
+   [
+    "kaia",
+    0.6,
+    ""
+   ],
+   [
+    "arb_usdt",
+    0.4,
+    ""
+   ],
+   [
+    "kava",
+    1.0,
+    ""
+   ],
+   [
+    "arb1",
+    2.7,
+    ""
+   ],
+   [
+    "pol",
+    2.6,
+    ""
+   ],
+   [
+    "plasma",
+    2.2,
+    ""
+   ],
+   [
+    "mantle",
+    2.2,
+    ""
+   ],
+   [
+    "oeth",
+    4.3,
+    ""
+   ],
+   [
+    "monad",
+    1.9,
+    ""
+   ],
+   [
+    "unichain",
+    2.3,
+    ""
+   ],
+   [
+    "stable",
+    2.1,
+    ""
+   ],
+   [
+    "morph",
+    2.4,
+    ""
+   ],
+   [
+    "ink",
+    1.9,
+    ""
+   ],
+   [
+    "hyper",
+    4.4,
+    ""
+   ],
+   [
+    "berachain",
+    22.5,
+    ""
+   ],
+   [
+    "xlayer",
+    1.7,
+    ""
+   ],
+   [
+    "flare",
+    1.4,
+    ""
+   ],
+   [
+    "conflux",
+    2.1,
+    ""
+   ],
+   [
+    "sei",
+    0.4,
+    ""
+   ],
+   [
+    "megaeth",
+    1.8,
+    ""
+   ],
+   [
+    "rootstock",
+    1.3,
+    ""
+   ],
+   [
+    "near",
+    6.4,
+    ""
+   ],
+   [
+    "aptos",
+    1.7,
+    ""
+   ],
+   [
+    "ton",
+    0.3,
+    ""
+   ],
+   [
+    "balances-open",
+    0.0,
+    ""
+   ],
+   [
+    "exposure",
+    0.0,
+    ""
+   ],
+   [
+    "alerts-early",
+    0.1,
+    ""
+   ],
+   [
+    "signals",
+    0.3,
+    ""
+   ],
+   [
+    "destroy-amounts",
+    0.6,
+    "",
+    "2 done"
+   ],
+   [
+    "balances",
+    0.2,
+    "",
+    "0 done"
+   ],
+   [
+    "inflows",
+    0.1,
+    "",
+    "0 done"
+   ],
+   [
+    "outflows",
+    0.1,
+    "",
+    "0 done"
+   ],
+   [
+    "txinfo",
+    0.2,
+    "",
+    "0 done"
+   ],
+   [
+    "flight-watch",
+    6.2,
+    ""
+   ],
+   [
+    "labels",
+    4.3,
+    "",
+    "846 done"
+   ],
+   [
+    "history:sol_usdc",
+    2.9,
+    "",
+    "True done"
+   ],
+   [
+    "history:sol_usdt",
+    2.9,
+    "",
+    "True done"
+   ],
+   [
+    "history:xlayer",
+    15.5,
+    "",
+    "True done"
+   ],
+   [
+    "history:oeth",
+    1.4,
+    "",
+    "True done"
+   ],
+   [
+    "history:hyper",
+    16.4,
+    "",
+    "True done"
+   ],
+   [
+    "maintenance",
+    0.4,
+    ""
+   ],
+   [
+    "alerts",
+    0.1,
+    ""
+   ],
+   [
+    "daily-report",
+    0.0,
+    ""
+   ]
+  ],
+  "tron_keys": "TronGrid usage: key#1 23 req, key#2 23 req, key#3 22 req"
+ },
+ "sources": [
+  {
+   "coverage": "token events via blockscout; Safe history complete; 2 rows",
+   "fails": 642,
+   "gap": null,
+   "label": "USDT0 - Ink",
+   "last_error": "token events: no event source worked for ink: HTTP 403 https://explorer.inkonchain.com/api: <!DOCTYPE html><html lang=\"en-US\"><head><title>Just a",
+   "last_error_at": "2026-12-26T18:02:22Z",
+   "last_ok": "2026-12-26T18:02:22Z",
+   "note": null,
+   "partial": false,
+   "rows_added": 0,
+   "source": "ink",
+   "status": "failing"
+  },
+  {
+   "coverage": "32 proposals, newest executed 2026-11-04",
+   "fails": 0,
+   "gap": null,
+   "label": "USDt - Aptos",
+   "last_error": "HTTP 408 https://api.mainnet.aptoslabs.com/v1/graphql: {\"errors\":[{\"message\":\"Request Timed Out: Upstream took longer than 10000ms to respond\",\"extensions\":{\"co",
+   "last_error_at": "2026-12-26T06:53:07Z",
+   "last_ok": "2026-12-26T18:03:05Z",
+   "note": null,
+   "partial": false,
+   "rows_added": 0,
+   "source": "aptos",
+   "status": "ok"
+  },
+  {
+   "coverage": "token events via v2; Safe history complete; 12 rows",
+   "fails": 0,
+   "gap": null,
+   "label": "USDT0 - Arbitrum",
+   "last_error": "HTTP 403 https://api.safe.global/tx-service/arb1/api/v1/safes/0x4DFF9b5b0143E642a3F63a5bcf2d1C328e600bf8/: <!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01 Transiti",
+   "last_error_at": "2026-12-22T01:11:28Z",
+   "last_ok": "2026-12-26T18:02:00Z",
+   "note": null,
+   "partial": false,
+   "rows_added": 0,
+   "source": "arb1",
+   "status": "ok"
+  },
+  {
+   "coverage": "45 proposals, newest executed 2025-01-28",
+   "fails": 0,
+   "gap": null,
+   "label": "USDT - Arbitrum (Tether, pre-USDT0)",
+   "last_error": null,
+   "last_error_at": null,
+   "last_ok": "2026-12-26T18:01:56Z",
+   "note": null,
+   "partial": false,
+   "rows_added": 0,
+   "source": "arb_usdt",
+   "status": "ok"
+  },
+  {
+   "coverage": "57 proposals, newest executed 2026-11-02",
+   "fails": 0,
+   "gap": null,
+   "label": "USDt - Avalanche",
+   "last_error": null,
+   "last_error_at": null,
+   "last_ok": "2026-12-26T18:01:54Z",
+   "note": null,
+   "partial": false,
+   "rows_added": 0,
+   "source": "avax",
+   "status": "ok"
+  },
+  {
+   "coverage": "balances 9980/9980",
+   "fails": 0,
+   "gap": null,
+   "label": "Balances of frozen addresses",
+   "last_error": null,
+   "last_error_at": null,
+   "last_ok": null,
+   "note": "Current balances of frozen addresses, refreshed once a day per address.",
+   "partial": false,
+   "rows_added": 0,
+   "source": "balances",
+   "status": "ok"
+  },
+  {
+   "coverage": "token events via v2; Safe history complete; 1 rows",
+   "fails": 0,
+   "gap": null,
+   "label": "USDT0 - Berachain",
+   "last_error": "token events: no event source worked for berachain: Etherscan: retries exhausted (https://api.etherscan.io/v2/api: retries exhausted (ReadTimeout(ReadTi",
+   "last_error_at": "2026-12-26T16:52:48Z",
+   "last_ok": "2026-12-26T18:02:49Z",
+   "note": null,
+   "partial": false,
+   "rows_added": 0,
+   "source": "berachain",
+   "status": "ok"
+  },
+  {
+   "coverage": "13 proposals, newest executed 2024-07-23",
+   "fails": 0,
+   "gap": null,
+   "label": "USDT - Celo",
+   "last_error": null,
+   "last_error_at": null,
+   "last_ok": "2026-12-26T18:01:55Z",
+   "note": null,
+   "partial": false,
+   "rows_added": 0,
+   "source": "celo",
+   "status": "ok"
+  },
+  {
+   "coverage": "token events via blockscout",
+   "fails": 0,
+   "gap": null,
+   "label": "USDT0 - Conflux",
+   "last_error": "no event source worked for conflux: https://evmapi.confluxscan.io/api: retries exhausted (ReadTimeout(ReadTimeoutError(\"HTTPSConnectionP",
+   "last_error_at": "2026-12-25T22:52:42Z",
+   "last_ok": "2026-12-26T18:02:54Z",
+   "note": null,
+   "partial": false,
+   "rows_added": 0,
+   "source": "conflux",
+   "status": "ok"
+  },
+  {
+   "coverage": "daily report: last sent 2026-12-25",
+   "fails": 0,
+   "gap": null,
+   "label": "Daily Telegram report",
+   "last_error": null,
+   "last_error_at": null,
+   "last_ok": null,
+   "note": null,
+   "partial": false,
+   "rows_added": 0,
+   "source": "daily",
+   "status": "ok"
+  },
+  {
+   "coverage": "on-chain 5970 / DB newest id 5969 (gap 0); 5970 rows",
+   "fails": 0,
+   "gap": 0,
+   "label": "USDT - Ethereum",
+   "last_error": null,
+   "last_error_at": null,
+   "last_ok": "2026-12-26T18:01:52Z",
+   "note": null,
+   "partial": false,
+   "rows_added": 0,
+   "source": "eth",
+   "status": "ok"
+  },
+  {
+   "coverage": "token events via blockscout",
+   "fails": 0,
+   "gap": null,
+   "label": "USDT0 - Flare",
+   "last_error": "no event source worked for flare: https://flare-explorer.flare.network/api: retries exhausted (HTTP 500)",
+   "last_error_at": "2026-12-26T05:22:26Z",
+   "last_ok": "2026-12-26T18:02:52Z",
+   "note": null,
+   "partial": false,
+   "rows_added": 0,
+   "source": "flare",
+   "status": "ok"
+  },
+  {
+   "coverage": "log scan 78.9% (back to block 18,828,266, 2025-11-10); Safe history complete; 6 rows",
+   "fails": 0,
+   "gap": null,
+   "label": "USDT0 - HyperEVM",
+   "last_error": "token events: log scan made no progress: https://hyperliquid-json-rpc.stakely.io: retries exhausted (HTTP 500)",
+   "last_error_at": "2026-12-24T08:02:15Z",
+   "last_ok": "2026-12-26T18:02:26Z",
+   "note": "HyperEVM is no longer in the free Etherscan API and has no other free log indexer; events are read with eth_getLogs from community RPCs (1,000-block ranges, resumable).",
+   "partial": true,
+   "rows_added": 0,
+   "source": "hyper",
+   "status": "ok"
+  },
+  {
+   "coverage": "inflows 13973/13973 (avax 17/17, celo 1/1, eth 3311/3311, tron 9716/9716, usdc_eth 928/928)",
+   "fails": 0,
+   "gap": null,
+   "label": "Transfers to frozen addresses",
+   "last_error": null,
+   "last_error_at": null,
+   "last_ok": null,
+   "note": "Transfers to frozen addresses are scanned address by address; TronGrid is the slow part.",
+   "partial": false,
+   "rows_added": 0,
+   "source": "inflows",
+   "status": "ok"
+  },
+  {
+   "coverage": "11 proposals, newest executed 2026-05-04",
+   "fails": 0,
+   "gap": null,
+   "label": "USDT - Kaia",
+   "last_error": null,
+   "last_error_at": null,
+   "last_ok": "2026-12-26T18:01:56Z",
+   "note": null,
+   "partial": false,
+   "rows_added": 0,
+   "source": "kaia",
+   "status": "ok"
+  },
+  {
+   "coverage": "8 proposals, newest executed 2025-04-04",
+   "fails": 0,
+   "gap": null,
+   "label": "USDT - Kava EVM",
+   "last_error": null,
+   "last_error_at": null,
+   "last_ok": "2026-12-26T18:01:57Z",
+   "note": null,
+   "partial": false,
+   "rows_added": 0,
+   "source": "kava",
+   "status": "ok"
+  },
+  {
+   "coverage": "48134 addresses matched against wallet-attribution",
+   "fails": 0,
+   "gap": null,
+   "label": "Address labels (wallet-attribution)",
+   "last_error": null,
+   "last_error_at": null,
+   "last_ok": null,
+   "note": "Labels come from the public wallet-attribution dataset (MIT) and its upstream sources, refreshed once a day.",
+   "partial": false,
+   "rows_added": 0,
+   "source": "labels",
+   "status": "ok"
+  },
+  {
+   "coverage": "log scan 0.1% (back to block 104,609,515, 2026-12-15); Safe history complete",
+   "fails": 0,
+   "gap": null,
+   "label": "USDT0 - Mantle",
+   "last_error": "HTTP 403 https://api.safe.global/tx-service/mantle/api/v1/safes/0x4DFF9b5b0143E642a3F63a5bcf2d1C328e600bf8/: <!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01 Transi",
+   "last_error_at": "2026-12-22T01:11:29Z",
+   "last_ok": "2026-12-26T18:02:07Z",
+   "note": null,
+   "partial": true,
+   "rows_added": 0,
+   "source": "mantle",
+   "status": "ok"
+  },
+  {
+   "coverage": "token events via v2",
+   "fails": 0,
+   "gap": null,
+   "label": "USDT0 - MegaETH",
+   "last_error": "no event source worked for megaeth: Etherscan: retries exhausted (https://api.etherscan.io/v2/api: retries exhausted (HTTP 502))",
+   "last_error_at": "2026-12-17T10:11:12Z",
+   "last_ok": "2026-12-26T18:02:56Z",
+   "note": null,
+   "partial": false,
+   "rows_added": 0,
+   "source": "megaeth",
+   "status": "ok"
+  },
+  {
+   "coverage": "token events via v2; Safe history complete",
+   "fails": 0,
+   "gap": null,
+   "label": "USDT0 - Monad",
+   "last_error": "HTTP 403 https://api.safe.global/tx-service/monad/api/v1/safes/0x4DFF9b5b0143E642a3F63a5bcf2d1C328e600bf8/: <!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01 Transit",
+   "last_error_at": "2026-12-22T01:11:30Z",
+   "last_ok": "2026-12-26T18:02:13Z",
+   "note": null,
+   "partial": false,
+   "rows_added": 0,
+   "source": "monad",
+   "status": "ok"
+  },
+  {
+   "coverage": "token events via blockscout; Safe history complete",
+   "fails": 0,
+   "gap": null,
+   "label": "USDT0 - Morph",
+   "last_error": "HTTP 403 https://api.safe.global/tx-service/morph/api/v1/safes/0x4DFF9b5b0143E642a3F63a5bcf2d1C328e600bf8/: <!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01 Transit",
+   "last_error_at": "2026-12-22T01:11:31Z",
+   "last_ok": "2026-12-26T18:02:20Z",
+   "note": null,
+   "partial": false,
+   "rows_added": 0,
+   "source": "morph",
+   "status": "ok"
+  },
+  {
+   "coverage": "35 proposals, newest executed 2026-06-16",
+   "fails": 0,
+   "gap": null,
+   "label": "USDt - NEAR",
+   "last_error": "https://rpc.mainnet.near.org: retries exhausted (HTTP 429)",
+   "last_error_at": "2026-12-26T07:42:41Z",
+   "last_ok": "2026-12-26T18:03:04Z",
+   "note": null,
+   "partial": false,
+   "rows_added": 0,
+   "source": "near",
+   "status": "ok"
+  },
+  {
+   "coverage": "log scan complete; Safe history complete",
+   "fails": 0,
+   "gap": null,
+   "label": "USDT0 - Optimism",
+   "last_error": "HTTP 403 https://api.safe.global/tx-service/oeth/api/v1/safes/0x4DFF9b5b0143E642a3F63a5bcf2d1C328e600bf8/: <!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01 Transiti",
+   "last_error_at": "2026-12-22T01:11:29Z",
+   "last_ok": "2026-12-26T18:02:11Z",
+   "note": "Optimism Blockscout times out on wide ranges; events are read with eth_getLogs from the public RPC (10,000-block ranges, resumable).",
+   "partial": false,
+   "rows_added": 0,
+   "source": "oeth",
+   "status": "ok"
+  },
+  {
+   "coverage": "outflows 14073/14073 freezes scanned (newest first)",
+   "fails": 0,
+   "gap": null,
+   "label": "Funds moved before freezes",
+   "last_error": null,
+   "last_error_at": null,
+   "last_ok": null,
+   "note": "Outgoing transfers before each freeze (72 h window); TronGrid and Etherscan limits make this a slow, resumable scan.",
+   "partial": false,
+   "rows_added": 0,
+   "source": "outflows",
+   "status": "ok"
+  },
+  {
+   "coverage": "token events via v2; Safe history complete; 8 rows",
+   "fails": 0,
+   "gap": null,
+   "label": "USDT0 - Plasma",
+   "last_error": "HTTP 403 https://api.safe.global/tx-service/plasma/api/v1/safes/0x4DFF9b5b0143E642a3F63a5bcf2d1C328e600bf8/: <!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01 Transi",
+   "last_error_at": "2026-12-22T01:11:28Z",
+   "last_ok": "2026-12-26T18:02:05Z",
+   "note": null,
+   "partial": false,
+   "rows_added": 0,
+   "source": "plasma",
+   "status": "ok"
+  },
+  {
+   "coverage": "token events via v2; Safe history complete; 16 rows",
+   "fails": 0,
+   "gap": null,
+   "label": "USDT0 - Polygon",
+   "last_error": "token events: no event source worked for pol: Etherscan: retries exhausted (https://api.etherscan.io/v2/api: retries exhausted (ReadTimeout(ReadTi",
+   "last_error_at": "2026-12-26T17:22:29Z",
+   "last_ok": "2026-12-26T18:02:02Z",
+   "note": null,
+   "partial": false,
+   "rows_added": 0,
+   "source": "pol",
+   "status": "ok"
+  },
+  {
+   "coverage": "token events via blockscout",
+   "fails": 0,
+   "gap": null,
+   "label": "USDT0 - Rootstock",
+   "last_error": null,
+   "last_error_at": null,
+   "last_ok": "2026-12-26T18:02:57Z",
+   "note": null,
+   "partial": false,
+   "rows_added": 0,
+   "source": "rootstock",
+   "status": "ok"
+  },
+  {
+   "coverage": "token events via v2",
+   "fails": 0,
+   "gap": null,
+   "label": "USDT0 - Sei",
+   "last_error": "no event source worked for sei: Etherscan: retries exhausted (https://api.etherscan.io/v2/api: retries exhausted (ReadTimeout(ReadTi",
+   "last_error_at": "2026-12-10T06:42:31Z",
+   "last_ok": "2026-12-26T18:02:54Z",
+   "note": null,
+   "partial": false,
+   "rows_added": 0,
+   "source": "sei",
+   "status": "ok"
+  },
+  {
+   "coverage": "2 open / 19 cross-chain signals",
+   "fails": 0,
+   "gap": null,
+   "label": "Cross-chain signals",
+   "last_error": null,
+   "last_error_at": null,
+   "last_ok": null,
+   "note": "Cross-chain signals: other chains are re-checked on every run while a signal is open.",
+   "partial": false,
+   "rows_added": 0,
+   "source": "signals",
+   "status": "ok"
+  },
+  {
+   "coverage": "full history",
+   "fails": 0,
+   "gap": null,
+   "label": "USDC - Solana",
+   "last_error": "Solana RPC getSignaturesForAddress: retries exhausted (ReadTimeout(ReadTimeoutError(\"HTTPSConnectionPool(host='api.mainnet-beta.solana.com', port=443): Read tim",
+   "last_error_at": "2026-12-26T05:54:51Z",
+   "last_ok": "2026-12-26T18:01:53Z",
+   "note": "The public Solana RPC is slow and rate-limited; history is back-filled a few pages per run.",
+   "partial": false,
+   "rows_added": 0,
+   "source": "sol_usdc",
+   "status": "ok"
+  },
+  {
+   "coverage": "history back to 2026-04-18",
+   "fails": 0,
+   "gap": null,
+   "label": "USDT - Solana",
+   "last_error": "Solana RPC getSignaturesForAddress: {'code': -32019, 'message': 'Failed to query long-term storage; please try again'}",
+   "last_error_at": "2026-12-26T17:51:06Z",
+   "last_ok": "2026-12-26T18:01:54Z",
+   "note": "The public Solana RPC is slow and rate-limited; history is back-filled a few pages per run.",
+   "partial": true,
+   "rows_added": 0,
+   "source": "sol_usdt",
+   "status": "ok"
+  },
+  {
+   "coverage": "token events via v2; Safe history complete",
+   "fails": 0,
+   "gap": null,
+   "label": "USDT0 - Stable",
+   "last_error": "HTTP 403 https://api.safe.global/tx-service/stable/api/v1/safes/0x4DFF9b5b0143E642a3F63a5bcf2d1C328e600bf8/: <!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01 Transi",
+   "last_error_at": "2026-12-22T01:11:30Z",
+   "last_ok": "2026-12-26T18:02:17Z",
+   "note": null,
+   "partial": false,
+   "rows_added": 0,
+   "source": "stable",
+   "status": "ok"
+  },
+  {
+   "coverage": "37 proposals, newest executed 2026-08-21",
+   "fails": 0,
+   "gap": null,
+   "label": "USDT - TON",
+   "last_error": null,
+   "last_error_at": null,
+   "last_ok": "2026-12-26T18:03:06Z",
+   "note": null,
+   "partial": false,
+   "rows_added": 0,
+   "source": "ton",
+   "status": "ok"
+  },
+  {
+   "coverage": "on-chain 12500 / DB newest id 12499 (gap 0); 12384 rows",
+   "fails": 0,
+   "gap": 0,
+   "label": "USDT - TRON",
+   "last_error": null,
+   "last_error_at": null,
+   "last_ok": "2026-12-26T18:01:51Z",
+   "note": "TronGrid and Tronscan are rate-limited; the on-chain queue is read first, timestamps may arrive a run later.",
+   "partial": false,
+   "rows_added": 0,
+   "source": "tron",
+   "status": "ok"
+  },
+  {
+   "coverage": "token events via v2; Safe history complete",
+   "fails": 0,
+   "gap": null,
+   "label": "USDT0 - Unichain",
+   "last_error": "HTTP 403 https://api.safe.global/tx-service/unichain/api/v1/safes/0x4DFF9b5b0143E642a3F63a5bcf2d1C328e600bf8/: <!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01 Tran",
+   "last_error_at": "2026-12-22T01:11:30Z",
+   "last_ok": "2026-12-26T18:02:15Z",
+   "note": null,
+   "partial": false,
+   "rows_added": 0,
+   "source": "unichain",
+   "status": "ok"
+  },
+  {
+   "coverage": "-",
+   "fails": 0,
+   "gap": null,
+   "label": "USDC - Ethereum",
+   "last_error": null,
+   "last_error_at": null,
+   "last_ok": "2026-12-26T18:01:53Z",
+   "note": null,
+   "partial": false,
+   "rows_added": 0,
+   "source": "usdc_eth",
+   "status": "ok"
+  },
+  {
+   "coverage": "log scan 80.0% (back to block 42,324,245, 2025-10-24); 1 rows",
+   "fails": 0,
+   "gap": null,
+   "label": "USDT0 - X Layer",
+   "last_error": "no event source worked for xlayer: https://rpc.xlayer.tech: run deadline reached",
+   "last_error_at": "2026-12-07T13:52:31Z",
+   "last_ok": "2026-12-26T18:02:50Z",
+   "note": "X Layer has no free log API (OKLink needs a key); the public RPC allows 100-block ranges, so history is scanned in small resumable steps on every run.",
+   "partial": true,
+   "rows_added": 0,
+   "source": "xlayer",
+   "status": "ok"
+  }
+ ]
+}
